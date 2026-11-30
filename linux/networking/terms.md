@@ -468,6 +468,9 @@ Link Localde kalmayı sağlar.
 - Aralıklar: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`
 - Benzersiz olmak zorunda değil, farklı ağlarda aynı olabilir.
 - İnternette doğrudan kullanılamaz.
+!! 10.0.0.0 - 10.255.255.255
+172.16.0.0 - 172.31.255.255
+192.168.0.0 - 192.168.255.255
 
 ## Genel IP (WAN, dış arayüz)
 - İnternette kullanılır, örnek: 84.15.186.115
@@ -491,3 +494,82 @@ Link Localde kalmayı sağlar.
 ## Note
 - Özel IP: farklı ağlarda aynı olabilir (herkesin kendi ağı var).
 - Genel IP: dünyada benzersiz, her ağın (evin) bir tane, o ağdaki tüm cihazlar internete bu IP ile çıkar.
+
+# IPv6 Adresleme Temelleri
+### 16lık Sistem
+A=10, B=11, C=12, D=13, E=14, F=15
+
+## Yazma Kuralları
+Baştaki sıfırları atla > 0db8 = db8, 0000 = 0
+
+Çift İki Nokta > tamamı sıfırlardan oluşan bir  veya daha fazla 16 bitlik hextet'lik ardışık bir diziyi temsil etmek için kullanılabilir.(Sadece bir kere kullanılabilir)
+2001:db8:cafe:1:0:0:0:1 = 2001:db8:cafe:1::1
+
+## IPv6 Adres Tipleri
+Unicast: one to one
+Multicast: one to many
+Anycast: En yakın cihaza yönlendirir.
+IPv6'da broadcast yoktur. Multicast broadcast'le benzer işlev görür.
+
+## IPv6 Prefix Length
+IPv6 önek uzunluğu 0 ile 128 arasında bir değere sahip olabilir.
+Önerilen önek uzunluğu /64'tür.
+
+### Global Unicast Addres (GUA)
+Genel IPv4 adreslerine benzer. İnternette yönlendirilebilen, kürsel olarak bnezersiz adreslerdir.
+### Link-Local Adress (LLA)
+APIPA'ya benzer. Her IPv6 destekli cihaz için gereklidir ve aynı yerel bağlantı üzerindeki diğer cihazlarla iletişim kurmak için kullanılır. LLAs (Yerel Bağlantı Adresleri) yönlendirilemez ve yalnızca bulundukları link ile sınırlıdır.
+
+### GUA
+İlk üç biti 001 olan.2000::/3 
+IPv4'teki public adreslere benzer, dışarıya açık, benzersiz ve internette yönlendirilir.
+### LLA
+Prefix'i fe80::/10
+Sadece aynı fiziksel ağ segmenti içinde geçerlidir yani bir switch veya Wi-Fi ağı gibi yerel bağlantıda.
+Otomatik olarka oluşturulur.Genellikle MAC adresinden türetilir, EUI-64 yöntemiyle. Routerlar tarafından yönlendirilemez.
+### EUI-64
+48 Bitlik MAC adresini ortadan ikiye böl.
+Araya FF:FE ekle (64 bit olur)
+İlk baytın 7.bitini ters çevir.4 
+
+### Loopback (::1/128)
+Cihazın kendini test etmesi veya kendi servislerine erişmesi için kullanılır. Trafik cihazdan dışarı çıkmaz, kendi kendine döner. Her IPv6 cihazında zorunludur.
+
+### Unspecified Address (::/128)
+Tüm bitler sıfır.
+IPv4'teki 0.0.0.0'a benzer.
+Amaç: Adresin henüz atanmadığını veya bilinmediğini belirtir. Bir cihaz IP isteği yaparken kaynak adres olarak kullanır. Gerçek iletişimde kullanlmaz.
+
+### Unique Local (ULA -Unique Local Adresses)
+IPv6'nın private adresi.IPv4'teki 10.x / 192.168.x gibi.
+fc00::/7 - fdff::/7 arası.
+Organizasyonlar arası benzersiz yerel adresler için tasarlanmış. Rastgele oluşturulur.(40-bit global ID ile) internette yönlendirilmez, ama farklı siteler arasında çakışma olmaz.(Global uniqueness sağlar).
+
+### Neden /3, /7, /10?
+
+Prefix uzunluğu, adresin türünü baştaki sabit bitlerle belirler. Böylece router'lar ve cihazlar adresi hızlıca sınıflandırır.
+
+- **/3 → GUA (Global Unicast Address)**
+  - İlk 3 bit `001` olmak zorunda.
+  - Aralık: `2000::/3` – `3fff::/3`
+
+- **/7 → ULA (Unique Local Address)**
+  - İlk 7 bit `1111110`.
+  - Aralık: `fc00::/7` – `fdff::/7`
+
+- **/10 → LLA (Link-Local Address)**
+  - İlk 10 bit `1111 1110 10`.
+  - Aralık: `fe80::/10` – `febf::/10`
+
+- Kısaca: prefix uzunluğu büyüdükçe daha fazla bit sabit olur, adres türü daha dar bir aralığa iner (/3 geniş, /10 dar).
+
+### IPv4 ve IPv6 Geçiş Yöntemleri
+
+IPv4'ten IPv6'ya geçiş bir anda olmadığı için üç yöntem kullanılır:
+
+- **Çift Yığın (Dual Stack):** Cihaz hem IPv4 hem IPv6 protokol yığınını aynı anda çalıştırır.
+- **Tünelleme (Tunneling):** IPv6 paketi, bir IPv4 paketinin içine kapsüllenerek IPv4 ağı üzerinden taşınır.
+- **Çeviri (Translation):** NAT64 ile IPv6 cihazlar IPv4 cihazlarla iletişim kurar. IPv4'teki NAT'a benzer bir çeviri yapılır.
+
+### Embedded IPv4
+IPv6'ya IPv4 adreslerini gömmek için kullanılan geçiş mekanizmalarıdır. Artık kullanılmıyor.
