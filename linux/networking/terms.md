@@ -573,3 +573,28 @@ IPv4'ten IPv6'ya geçiş bir anda olmadığı için üç yöntem kullanılır:
 
 ### Embedded IPv4
 IPv6'ya IPv4 adreslerini gömmek için kullanılan geçiş mekanizmalarıdır. Artık kullanılmıyor.
+
+## Dinamik Adresleme
+IPv4 adresleri, Dinamik Bilgisayar Yapılandırma Protokolü (DCHP) olarak bilinen uygulama protokolü aracılığıyla uç cihazlara dinamik olarak atanabilir.
+DHCP IPv4, adresi, alt ağ maskesi, varsayılan ağ geçidi ve diğer yapılandırma bilgileri gibi adresleme bilgilerini otomatik olarak atar.Bir ana bilgisayara kalıcı olarak atanmaz, yalnızca belirli bir süre için kiralanır.
+
+### DHCP Sunucuları ve Relay
+- DHCP istemcisi IP isterken broadcast gönderir. Router'lar broadcast'i geçirmez.
+- DHCP sunucusu LAN dışındaysa **DHCP Relay Agent** gerekir.
+- Relay Agent (genelde router), istemcinin broadcast'ini sunucuya unicast olarak iletir ve cevabı geri taşır.
+
+### DHCPv4 Operasyonu
+İstemci, broadcast mesajı kullanarak bir DHCPDISCOVER mesajı gönderir.
+DHCP Client      DHCP Server
+1-DHCP Discover  2-DHCP OFFER
+3-DHCP Request   4-DHCP Acknowledgement
+
+## Sayı Sistemleri
+### Binary
+Donanımın Elektriksel Yapısı
+Ağ Adreslemesi (IP Adresleri)
+Basitlik ve Güvenilirlik
+Hesaplama Verimliliği
+Boolean Mantığı
+Evrensel Standart
+Veri Depolama ve İşleme
