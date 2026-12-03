@@ -598,3 +598,115 @@ Hesaplama Verimliliği
 Boolean Mantığı
 Evrensel Standart
 Veri Depolama ve İşleme
+
+## Ağlar Arası İletişim
+
+### İntranet ve Extranet
+- İntranet: kuruluşun iç ağı, sadece yetkili kullanıcılar (çalışanlar) erişir.
+- Extranet: kuruluşun dış paydaşlara (ortak, tedarikçi, müşteri) kontrollü erişim verdiği ağ.
+- İnternet: herkese açık.
+
+### Fiziksel ve Mantıksal Topolojiler
+- Fiziksel topoloji: cihaz ve kabloların yerleşimi/bağlantı şekli.
+- Mantıksal topoloji: verinin ağda akış yolu, kablolamadan bağımsız.
+
+### Fiziksel ve Mantıksal Adresler
+- Fiziksel adres = MAC (48 bit, 2. katman, yerel ağda, kartın üzerinde).
+- Mantıksal adres = IP (3. katman, ağlar arası, değiştirilebilir).
+- MAC ve IP arasındaki eşleşmeyi ARP sağlar (5.2).
+
+### İnternet Bağlantıları
+- Ev ve küçük ofis: DSL, kablo, fiber, mobil, uydu (genelde modem/router ile).
+- Kurumsal ortam: kiralık/özel hat, yüksek hızlı fiber, daha yüksek hız ve hizmet garantisi (SLA).
+
+### Bütünleşik (Converged) Ağlar
+- Öncesi: telefon ağı, genel yayın ağı (TV/radyo) ve bilgisayar ağı ayrı ayrı çalışırdı.
+- Converged network: ses, video ve veri tek bir ağ altyapısı üzerinden taşınır.
+
+### Yerel Ağın Bölünmesi Kriterleri
+- Broadcast trafiğini sınırlama
+- Güvenlik
+- Lokasyon
+- Mantıksal gruplama (departman/işlev)
+
+### Ağlar Arası İletişim ve ARP
+- PC-A, PC-C'ye paket göndereceğinde hedefin MAC adresi bilinmiyorsa ARP devreye girer.
+- ARP, IP adresinden MAC adresini bulur.
+- Hedef farklı ağdaysa PC, hedefin değil ağ geçidinin (router) MAC adresini sorar.
+- IP'den MAC bulur, hedef MAC bilinmiyorsa devreye girer.
+
+### Network Trafiğinde Hangi Zamanlarda Karşımıza Çıkar
+- ARP protokolünü ilk gördüğümüz an, bilgisayara statik IP atadığımız andır.
+- ARP Request: Sen 192.x.x.x misin diye tüm cihazlara sorar.
+- APIPA adresi var mı dediğimizde
+
+### ARP (Address Resolution Protocol)
+- Amaç: bilinen IP adresinden MAC adresini bulmak (aynı ağda).
+
+**ARP Request (Broadcast)**
+- Source MAC: gönderenin MAC'i
+- Destination MAC: FFFF.FFFF.FFFF (broadcast, herkese)
+- Source IP: gönderenin IP'si (192.168.10.10)
+- Destination IP: aranan IP (192.168.10.12)
+- "Bu IP kimde, MAC'ini söyle."
+
+**ARP Reply (Unicast)**
+- Source MAC: cevap verenin MAC'i (PC2)
+- Destination MAC: isteği yapanın MAC'i (PC0)
+- Source IP: 192.168.10.12
+- Destination IP: 192.168.10.10
+- Sadece isteği yapana gider.
+
+- Öğrenilen IP-MAC eşleşmesi ARP tablosunda tutulur.
+
+### Note
+- Bir uç cihazın başka bir uç cihaz ile unicast olarak iletişim kurabilmesi için bilimesi gerekenler:
+1.Source MAC
+2.Destination MAC
+3.Source IP
+4.Destination IP
+
+- IP Adresleri yol boyunca kaynak cihazdan hedef cihaza varana kadar değişmez.
+- MAC adresler, iç network'te haberleşme için kullanıldığından network değiştirdikçe değişime uğrar.
+- MAC adres başlığı yönlendirici cihazlar tarafından sökülüp çöpe atılır. Yönlendirici cihaz, bilgileri yeniden yazar sonra paketi tekrar ağa bırakır.
+
+
+# Yönlendirme Kavramları
+- Yönlendirme, bir ağdaki veri trafiğini organize eder. Verilerin hangi yollar üzerinden gitmesi gerektiğine karar verilir.
+
+## Temel Kavramlar
+- Router: Farklı ağları birbirine bağlayan cihazdır. OSI Referans modelinin 3.katmanında çalışır. Gelen veri paketlerini hedeflerine ulaştırmak için en iyi yolu seçer.(Best Effort)
+
+- Routing Table: Her Router, hangi IP adreslerine hangi yol üzerinden ulaşulabileceğini bu tabloda tutar.
+
+### Default Gateway:
+Bilgisayarın kendi ağı dışındaki hedeflere paket göndermek için kullandığı router'ın IP adresi (router'ın o ağa bakan arayüzü).
+
+- Hedef kendi ağındaysa paket doğrudan hedefe gider.
+- Hedef başka ağdaysa paket ağ geçidine gönderilir, router iletir.
+- Pakette hedef IP değişmez, hedef MAC ağ geçidinin MAC'i olur.
+- Ağ geçidi yoksa/yanlışsa: yerel ağ çalışır, internet ve diğer ağlar çalışmaz.
+- Anahtar kelimeler: default gateway, varsayılan ağ geçidi, router IP, uzak ağ
+
+### Statik Yönlendirme:
+- Yönlendirme yolları manuel olarak belirlenir
+1.Standart statik rota
+2.Varsayılan statik rota (Default)
+3.Yedek statik rota (Floating)
+4.Özel statik rota (Summary)
+
+### Dinamik Yönlendirme:
+Yollar, yönlendiriciler arasında otomatik olarak belirlenir.(RIP,OSPF,BGP gibi protokollerle)
+## Routing Tablosu Kodları (show ip route, Cisco)
+**Kısaca:** Satırın başındaki harf, yolun nasıl öğrenildiğini gösterir.
+
+- C = Connected (router'a doğrudan bağlı ağ)
+- S = Static (elle yazılmış yol)
+- R = RIP
+- O = OSPF
+- D = EIGRP
+- EX = EIGRP external
+- B = BGP
+- * = candidate default (varsayılan yol adayı)
+
+**Dinamik yönlendirme:** Yollar router'lar arasında protokollerle otomatik öğrenilir (RIP, OSPF, EIGRP, BGP). Connected ve static dinamik değildir.
