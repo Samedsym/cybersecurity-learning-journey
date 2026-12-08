@@ -710,3 +710,37 @@ Yollar, yönlendiriciler arasında otomatik olarak belirlenir.(RIP,OSPF,BGP gibi
 - * = candidate default (varsayılan yol adayı)
 
 **Dinamik yönlendirme:** Yollar router'lar arasında protokollerle otomatik öğrenilir (RIP, OSPF, EIGRP, BGP). Connected ve static dinamik değildir.
+
+# Subnetting
+Bir IP adres alanını birdenf azla alt ağa bölme işlemidir.
+
+## Subnetting (Alt Ağlara Bölme)
+**Kısaca:** Büyük bir ağı daha küçük alt ağlara (subnet) bölmek.
+- Neden: broadcast alanını küçültmek, güvenlik/düzen, IP israfını azaltmak.
+- Anahtar kelimeler: subnetting, alt ağ, subnet, ödünç bit, cidr, flsm, vlsm
+
+## FLSM (Fixed Length Subnet Mask)
+Tüm alt ağlarda aynı subnet mask kullanılır, yani her subnette kullanılabilir host sayısı eşittir.
+- Zıttı: VLSM (alt ağlar farklı büyüklükte olabilir).
+- Anahtar kelimeler: flsm, sabit uzunluklu subnet mask, eşit bölme
+
+## Formüller
+- Host sayısı: 2^h - 2 (h = host bit sayısı, 32 - prefix). -2: ağ adresi ve broadcast adresi.
+- Subnet sayısı: 2^n (n = ödünç alınan bit).
+- Blok boyutu: 256 - mask'ın son octeti.
+
+## Örnek: 192.168.1.0/24'ü en az 3 subnete bölmek
+- /24 → host bit: 32 - 24 = 8 → 2^8 - 2 = 254 host.
+- 2^n >= 3 → n = 2 (2 bit ödünç alınır, 4 subnet çıkar, 1 tanesi boş kalır).
+- Yeni prefix: /26, mask: 255.255.255.192.
+- Her subnette host: host bit = 6 → 2^6 - 2 = 62.
+- Blok boyutu: 256 - 192 = 64.
+
+Son octetin ilk 2 biti (ödünç bit) subneti belirler:
+    00 000000 → 192.168.1.0/26    (host: .1-.62,    broadcast: .63)
+    01 000000 → 192.168.1.64/26   (host: .65-.126,  broadcast: .127)
+    10 000000 → 192.168.1.128/26  (host: .129-.190, broadcast: .191)
+    11 000000 → 192.168.1.192/26  (host: .193-.254, broadcast: .255)
+- Anahtar kelimeler: ödünç bit, /26, 255.255.255.192, blok boyutu, broadcast adresi, 62 host
+
+
