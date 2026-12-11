@@ -744,3 +744,49 @@ Son octetin ilk 2 biti (ödünç bit) subneti belirler:
 - Anahtar kelimeler: ödünç bit, /26, 255.255.255.192, blok boyutu, broadcast adresi, 62 host
 
 
+
+## VLSM (Variable Length Subnet Mask)
+**Kısaca:** Her alt ağa ihtiyacına göre farklı uzunlukta subnet mask verilir. FLSM'de hepsi aynı büyüklükte olduğu için IP israfı olur, VLSM'de israf azalır.
+- Kural: Her zaman en büyük ihtiyaçtan en küçüğe doğru adres dağıt.
+- Formül: 2^n - 2 >= ihtiyaç duyulan host (n = host bit sayısı), CIDR = 32 - n.
+- Anahtar kelimeler: vlsm, flsm, değişken uzunluklu subnet mask, subnetting, cidr, router linki, /30
+
+## Örnek: 192.168.1.0/24 ağını bölme
+İhtiyaç: Pazarlama 40 PC, Muhasebe 30 PC, İK 20 PC, Teknik Destek 10 PC, router linkleri (iki router arası 2 IP).
+
+**1) Pazarlama (40 PC)**
+- 2^6 - 2 = 62 >= 40 → n = 6, CIDR /26, mask 255.255.255.192
+- Ağ: 192.168.1.0/26, host: .1 - .62, broadcast: .63
+- Son octetin ilk 2 biti subneti belirler:
+    00 000000 → .0   (Pazarlama bunu aldı)
+    01 000000 → .64
+    10 000000 → .128
+    11 000000 → .192
+
+**2) Muhasebe (30 PC)**
+- 2^5 - 2 = 30 >= 30 → n = 5, CIDR /27, mask 255.255.255.224
+- Kalan alandan (.64'ten itibaren): 192.168.1.64/27, host: .65 - .94, broadcast: .95
+
+**3) İK (20 PC)**
+- 2^5 - 2 = 30 >= 20 → n = 5, CIDR /27, mask 255.255.255.224
+- Sonraki boş blok: 192.168.1.96/27, host: .97 - .126, broadcast: .127
+
+**4) Teknik Destek (10 PC)**
+- 2^4 - 2 = 14 >= 10 → n = 4, CIDR /28, mask 255.255.255.240
+- Sonraki boş blok: 192.168.1.128/28, host: .129 - .142, broadcast: .143
+
+**5) Router linkleri (her biri 2 IP)**
+- 2^2 - 2 = 2 >= 2 → n = 2, CIDR /30, mask 255.255.255.252
+- İlk link: 192.168.1.144/30 (host .145 - .146, broadcast .147)
+- Sonraki linkler: .148/30, .152/30 ... (her biri 4 IP'lik blok)
+
+**Özet**
+- Pazarlama: 192.168.1.0/26 (62 host)
+- Muhasebe: 192.168.1.64/27 (30 host)
+- İK: 192.168.1.96/27 (30 host)
+- Teknik Destek: 192.168.1.128/28 (14 host)
+- Router linkleri: 192.168.1.144/30 ve sonrası
+
+**Not:** FLSM ile hepsine /26 verseydik 4 x 64 = 256 IP'nin hepsi gitmiş olurdu, router linklerine yer kalmazdı. VLSM'de .144'ten sonrası boş kaldı. Gerçek hayatta büyüme payı da bırakılır (Muhasebe'de 0 boş host var).
+
+
