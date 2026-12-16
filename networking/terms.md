@@ -1,6 +1,6 @@
 # Terimler ve Kısaltmalar
 
-Hızlı bakış sözlüğü. Her satır: kısaltma, açılımı, tek cümlelik anlamı. Ayrıntı için ilgili konu dosyasına bak.
+Terimlerin kısa açıklamaları.
 
 ## Protokoller
 - **ARP:** Address Resolution Protocol. IP adresinden MAC adresini bulur.
